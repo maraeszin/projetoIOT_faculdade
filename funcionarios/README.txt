@@ -1,0 +1,1 @@
+Nesta pasta é necessário colocar a fotos dos funcionários que fazem parte da equipe!

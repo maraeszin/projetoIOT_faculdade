@@ -1,0 +1,6 @@
+flask>=3.1.0
+openpyxl>=3.1.5
+# Dependências do sistema original (instale quando o hardware estiver disponível):
+# opencv-contrib-python>=4.8.0
+# pyserial>=3.5
+# numpy>=1.24.0

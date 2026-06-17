@@ -1,0 +1,7 @@
+{
+  "modo_simulacao": false,
+  "porta_serial": "COM6",
+  "threshold_facial": 55,
+  "baudrate": 9600,
+  "timeout_facial": 20
+}

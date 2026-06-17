@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRAV-J — Terminal de Acesso</title>
+  <meta name="description" content="Terminal de ponto eletrônico corporativo com reconhecimento facial touchless." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg: hsl(224, 25%, 5%);
+      --bg-card: hsla(224, 20%, 9%, 0.7);
+      --bg-drawer: hsl(224, 20%, 8%);
+      --border: hsla(224, 15%, 20%, 0.6);
+      --border-light: hsla(224, 15%, 28%, 0.4);
+      --text: hsl(220, 20%, 96%);
+      --text-muted: hsl(220, 10%, 65%);
+      --text-dark: hsl(220, 8%, 45%);
+      
+      --blue: hsl(214, 95%, 56%);
+      --blue-glow: hsla(214, 95%, 56%, 0.25);
+      
+      --green: hsl(152, 76%, 42%);
+      --green-glow: hsla(152, 76%, 42%, 0.25);
+      
+      --red: hsl(355, 78%, 56%);
+      --red-glow: hsla(355, 78%, 56%, 0.25);
+      
+      --purple: hsl(272, 85%, 66%);
+      
+      --font: 'Outfit', sans-serif;
+      --r-md: 12px;
+      --r-lg: 20px;
+      --r-full: 999px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      background-image: 
+        radial-gradient(at 10% 20%, hsla(214, 90%, 15%, 0.2) 0px, transparent 50%),
+        radial-gradient(at 90% 80%, hsla(272, 70%, 12%, 0.15) 0px, transparent 50%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* ── Layout Principal ── */
+    .app-container {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 32px 32px 32px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, var(--blue), hsl(214, 90%, 40%));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px var(--blue-glow);
+    }
+    
+    .brand-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .brand-name span {
+      color: var(--blue);
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .clock-block {
+      text-align: center;
+    }
+    .clock {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+    .date {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .admin-action {
+      display: flex;
+      align-items: center;
+    }
+    .btn-admin-access {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-admin-access:hover {
+      background: var(--blue-glow);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* ── Corpo: Divisão em 2 colunas ── */
+    .main-body {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+      overflow: hidden;
+      align-items: center;
+      height: 100%;
+      padding-bottom: 20px;
+    }
+
+    /* ── Seção Central do Totem ── */
+    .totem-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .totem-card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--bg-card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      padding: 48px 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+
+    /* ── OLED Display Curvo no Cartão ── */
+    .oled-wrap {
+      width: 100%;
+      max-width: 380px;
+    }
+    .oled-screen {
+      background: #020804;
+      border: 2px solid #0b250e;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      color: #00e676;
+      text-shadow: 0 0 8px rgba(0,230,118,0.6);
+      box-shadow: inset 0 0 15px rgba(0, 255, 102, 0.05);
+      text-align: center;
+      font-weight: bold;
+    }
+    .oled-row {
+      min-height: 1.3em;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Configurações de Estados de UI ── */
+    .totem-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: state-fade-in 0.4s ease;
+      width: 100%;
+    }
+    .totem-state.active {
+      display: flex;
+    }
+
+    @keyframes state-fade-in {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Estado 1: Idle (Posicionar Rosto) ── */
+    .face-idle-box {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.04);
+      border: 2px dashed rgba(59, 130, 246, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .face-idle-box::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      animation: face-wave 2s infinite ease-out;
+      opacity: 0;
+    }
+    @keyframes face-wave {
+      0% { transform: scale(0.9); opacity: 0.5; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .totem-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+    }
+    .totem-title-blue {
+      color: var(--blue);
+      text-shadow: 0 0 15px var(--blue-glow);
+    }
+    .totem-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ── Estado 2: Scan (Posicionar Câmera) ── */
+    .face-box {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.05);
+      border: 4px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      position: relative;
+      overflow: hidden;
+      animation: border-glow 1.5s infinite ease-in-out;
+      margin-bottom: 8px;
+      transition: all 0.3s ease;
+    }
+    @keyframes border-glow {
+      0%, 100% { border-color: rgba(16, 185, 129, 0.25); box-shadow: 0 0 10px rgba(16, 185, 129, 0.1); }
+      50% { border-color: rgba(16, 185, 129, 0.75); box-shadow: 0 0 25px rgba(16, 185, 129, 0.35); }
+    }
+    .scan-laser {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      box-shadow: 0 0 10px var(--green);
+      animation: laser-sweep 1.8s infinite linear;
+    }
+    @keyframes laser-sweep {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+    .progress-bar-wrap {
+      width: 200px;
+      margin-top: 16px;
+    }
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--r-full);
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), hsl(152, 80%, 55%));
+      border-radius: var(--r-full);
+      box-shadow: 0 0 10px var(--green);
+      transition: width 0.3s;
+    }
+    .progress-votes {
+      font-size: 0.78rem;
+      color: var(--green);
+      font-weight: 600;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* ── Estado 3: Resultado ── */
+    .result-badge-container {
+      font-size: 4.5rem;
+      line-height: 1;
+      margin-bottom: 12px;
+      animation: pop-icon 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes pop-icon {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .result-status-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .result-status-title.success {
+      color: var(--green);
+      text-shadow: 0 0 15px var(--green-glow);
+    }
+    .result-status-title.error {
+      color: var(--red);
+      text-shadow: 0 0 15px var(--red-glow);
+    }
+    .result-emp-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .result-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .result-tag {
+      padding: 3px 12px;
+      border-radius: var(--r-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .result-tag.entrada {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .result-tag.saida {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .result-tag.bloqueado {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    /* ── Seção de Histórico Recente ── */
+    .history-section {
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+    .history-card {
+      width: 100%;
+      background: var(--bg-card);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+    .history-header {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .history-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-md);
+      transition: transform 0.2s;
+    }
+    .history-item:hover {
+      transform: translateX(-2px);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .history-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .history-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+    .history-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: var(--r-full);
+      text-transform: uppercase;
+    }
+    .history-badge.entrada { color: var(--blue); background: rgba(59, 130, 246, 0.1); }
+    .history-badge.saida { color: var(--green); background: rgba(16, 185, 129, 0.1); }
+    
+    .history-time {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .history-item-placeholder {
+      font-size: 0.82rem;
+      color: var(--text-dark);
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    /* ── Simulador Flutuante (Drawer) ── */
+    .btn-sim-toggle {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: var(--blue);
+      border-radius: var(--r-full);
+      padding: 10px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none; /* Controlado por JS */
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      z-index: 999;
+      transition: all 0.2s;
+    }
+    .btn-sim-toggle:hover {
+      background: hsla(214, 95%, 56%, 0.25);
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+    
+    .sim-drawer {
+      position: fixed;
+      right: -360px;
+      top: 0;
+      width: 350px;
+      height: 100vh;
+      background: var(--bg-drawer);
+      border-left: 1px solid var(--border);
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .sim-drawer.open {
+      right: 0;
+    }
+    
+    .sim-drawer-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sim-drawer-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .sim-drawer-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .sim-drawer-close:hover {
+      color: var(--text);
+    }
+    
+    .sim-drawer-body {
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .form-select {
+      width: 100%;
+      background: hsl(224, 18%, 12%);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      color: var(--text);
+      padding: 12px;
+      font-size: 0.9rem;
+      font-family: var(--font);
+      outline: none;
+      cursor: pointer;
+    }
+    .form-select:focus {
+      border-color: var(--blue);
+    }
+    
+    .func-preview {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: hsl(224, 18%, 12%);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px;
+    }
+    .func-preview.show {
+      display: flex;
+    }
+    .func-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: white;
+    }
+    .func-nome {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .func-cargo {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .func-badge {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: var(--r-full);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .func-badge.badge-entrada { background: rgba(59, 130, 246, 0.12); color: var(--blue); }
+    .func-badge.badge-saida { background: rgba(16, 185, 129, 0.12); color: var(--green); }
+    .func-badge.badge-bloqueado { background: rgba(239, 68, 68, 0.12); color: var(--red); }
+    
+    .action-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-action {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-action:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .btn-action .btn-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    
+
+    .btn-face:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .btn-face:hover:not(:disabled) .btn-num {
+      background: var(--green);
+      color: white;
+    }
+    .btn-manual:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ── Overlay de Resultado ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .overlay-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      padding: 44px 50px;
+      text-align: center;
+      animation: pop-icon 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 440px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .overlay-progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--r-full);
+      margin-top: 24px;
+      overflow: hidden;
+    }
+    .overlay-progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: var(--r-full);
+      animation: drain 3s linear forwards;
+    }
+    @keyframes drain {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--r-full); }
+    .camera-stream {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12,6 12,12 16,14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">PRAV<span>-J</span></div>
+        <div class="brand-sub">Reconhecimento Visual de Jornadas</div>
+      </div>
+    </div>
+    
+    <div class="clock-block">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">--/--/----</div>
+    </div>
+    
+    <div class="admin-action">
+      <a class="btn-admin-access" href="/" title="Área Administrativa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- CORPO PRINCIPAL -->
+  <div class="main-body">
+    
+    <!-- Seção do Totem (Card Central) -->
+    <div class="totem-section">
+      <div class="totem-card" id="totem-card">
+        
+        <!-- Estado 1: Idle (Posicionar Rosto) -->
+        <div class="totem-state active" id="state-idle">
+          <div class="face-idle-box">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="10" r="3.5"/>
+              <path d="M6 21c0-3 3-5 6-5s6 2 6 5"/>
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M20 8V6a2 2 0 0 0-2-2h-2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+            </svg>
+          </div>
+          <h2 class="totem-title totem-title-blue">POSICIONE SEU ROSTO</h2>
+          <p class="totem-subtitle">Posicione-se em frente à câmera para identificação biométrica facial</p>
+        </div>
+
+        <!-- Estado 2: Scan (Posicionar Rosto) -->
+        <div class="totem-state" id="state-scan">
+          <div class="face-box" id="totem-face-box">
+            <svg id="scan-placeholder" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="10" r="3.5"/>
+              <path d="M6 21c0-3 3-5 6-5s6 2 6 5"/>
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M20 8V6a2 2 0 0 0-2-2h-2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+            </svg>
+            <img id="kiosk-video-feed" class="camera-stream hidden" src="" alt="Webcam Feed" />
+            <div class="scan-laser"></div>
+          </div>
+          <h2 class="totem-title" style="color: var(--green);" id="scan-status-title">POSICIONE-SE EM FRENTE À CÂMERA</h2>
+          <p class="totem-subtitle" id="scan-nome-instrucao">Aguardando enquadramento...</p>
+          <div class="progress-bar-wrap">
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-votes" id="progress-votes">0 / 5</div>
+          </div>
+        </div>
+
+        <!-- Estado 3: Resultado / Ponto Batido -->
+        <div class="totem-state" id="state-result">
+          <div class="result-badge-container" id="res-emoji">✓</div>
+          <h2 class="result-status-title success" id="res-tipo-title">PONTO REGISTRADO COM SUCESSO</h2>
+          <p class="result-emp-name" id="res-nome">--</p>
+          <div class="result-meta-row">
+            <span class="result-tag entrada" id="res-badge">Entrada</span>
+            <span class="result-time-text" id="res-hora">--:--</span>
+          </div>
+        </div>
+
+        <!-- OLED display (LCD integrado) -->
+        <div class="oled-wrap">
+          <div class="oled-screen">
+            <div class="oled-row" id="lcd1">Aponte o Rosto</div>
+            <div class="oled-row" id="lcd2">Para Registrar</div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Seção Lateral: Histórico de Batidas -->
+    <div class="history-section">
+      <div class="history-card">
+        <div class="history-header">Batidas Recentes</div>
+        <div class="history-list" id="history-list">
+          <div class="history-item-placeholder">Carregando...</div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- OVERLAY DE RETORNO/SUCESSO EXTRA -->
+<div class="overlay" id="overlay">
+  <div class="overlay-card">
+    <span class="result-badge-container" id="ov-emoji">✓</span>
+    <h2 class="result-status-title success" id="ov-tipo-title">REGISTRADO</h2>
+    <p class="result-emp-name" id="ov-nome">--</p>
+    <div class="result-meta-row" style="margin-top: 8px;">
+      <span class="result-tag entrada" id="ov-badge">Entrada</span>
+      <span id="ov-hora">--:--</span>
+    </div>
+    <div class="overlay-progress-bar">
+      <div class="overlay-progress-fill" id="ov-progress"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAVETA DE SIMULAÇÃO (DRAWER FLUTUANTE) -->
+<button class="btn-sim-toggle" id="btn-sim-toggle">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+  Simular Hardware
+</button>
+
+<div class="sim-drawer" id="sim-drawer">
+  <div class="sim-drawer-header">
+    <h3>Painel de Simulação</h3>
+    <button class="sim-drawer-close" id="btn-sim-close">×</button>
+  </div>
+  <div class="sim-drawer-body">
+    <div class="form-group">
+      <label class="form-label" for="sel-func">Colaborador</label>
+      <select class="form-select" id="sel-func">
+        <option value="">— Selecione seu nome —</option>
+      </select>
+    </div>
+
+    <div class="func-preview" id="func-preview">
+      <div class="func-avatar" id="fp-avatar">?</div>
+      <div>
+        <div class="func-nome" id="fp-nome">--</div>
+        <div class="func-cargo" id="fp-cargo">--</div>
+        <span class="func-badge" id="fp-badge">--</span>
+      </div>
+    </div>
+
+    <div class="action-btns" style="margin-top: 10px;">
+      <button class="btn-action btn-face" id="btn-face" disabled>
+        <div class="btn-num">1</div>
+        <div>
+          <div>Reconhecimento Facial</div>
+          <small style="font-size:0.68rem;opacity:0.7;font-weight:400;display:block">Simular enquadramento na câmera</small>
+        </div>
+      </button>
+      
+      <button class="btn-action btn-manual" id="btn-manual" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <div>
+          <div>Registrar Manualmente</div>
+          <small style="font-size:0.68rem;opacity:0.7;font-weight:400;display:block">Bater ponto sem câmera</small>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Relógio ──
+function tick() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  
+  const clockEl = document.getElementById('clock');
+  if (clockEl) clockEl.textContent = `${h}:${m}:${s}`;
+  
+  const dias = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  
+  const dateEl = document.getElementById('date');
+  if (dateEl) {
+    dateEl.textContent = `${dias[now.getDay()]}, ${now.getDate()} de ${meses[now.getMonth()]} de ${now.getFullYear()}`;
+  }
+}
+tick(); setInterval(tick, 1000);
+
+// ── Estado do Quiosque ──
+let funcId = null, scanInt = null, votos = 0;
+let modoSimulacao = true;
+let pollingInterval = null;
+let ultimoTs = 0;
+const $ = id => document.getElementById(id);
+
+// ── Toggle do Drawer ──
+function setDrawerOpen(open) {
+  const drawer = $('sim-drawer');
+  if (drawer) {
+    if (open) drawer.classList.add('open');
+    else drawer.classList.remove('open');
+  }
+}
+$('btn-sim-toggle').addEventListener('click', () => setDrawerOpen(true));
+$('btn-sim-close').addEventListener('click', () => setDrawerOpen(false));
+
+// ── Câmera / Totem States ──
+function showState(name) {
+  ['idle','scan','result'].forEach(s => {
+    const el = $(`state-${s}`);
+    if (el) el.classList.toggle('active', s === name);
+  });
+}
+
+function setLCD(l1, l2) {
+  const lcd1 = $('lcd1');
+  const lcd2 = $('lcd2');
+  if (lcd1) lcd1.textContent = l1.substring(0,20);
+  if (lcd2) lcd2.textContent = l2.substring(0,20);
+}
+
+function atualizarVideoFeed(fase) {
+  const feedImg = $('kiosk-video-feed');
+  const placeholder = $('scan-placeholder');
+  if (!feedImg || !placeholder) return;
+  
+  if (fase === 'escaneando' && !modoSimulacao) {
+    if (!feedImg.src.includes('/api/kiosk/video_feed')) {
+      feedImg.src = '/api/kiosk/video_feed?' + new Date().getTime();
+    }
+    feedImg.classList.remove('hidden');
+    placeholder.classList.add('hidden');
+  } else {
+    feedImg.removeAttribute('src');
+    feedImg.classList.add('hidden');
+    placeholder.classList.remove('hidden');
+  }
+}
+
+// ── Carregar Batidas Recentes (Sidebar) ──
+async function carregarBatidasRecentes() {
+  try {
+    const res = await fetch('/api/kiosk/recentes');
+    if (!res.ok) return;
+    const lista = await res.json();
+    const box = $('history-list');
+    if (!box) return;
+    
+    if (lista.length === 0) {
+      box.innerHTML = '<div class="history-item-placeholder">Nenhum registro recente</div>';
+      return;
+    }
+    
+    box.innerHTML = lista.map(r => `
+      <div class="history-item">
+        <div class="history-item-left">
+          <div class="history-avatar">${r.nome[0].toUpperCase()}</div>
+          <div>
+            <div class="history-name">${r.nome}</div>
+            <span class="history-badge ${r.tipo.toLowerCase()}">${r.tipo}</span>
+          </div>
+        </div>
+        <div class="history-time">${r.hora}</div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+// ── Aplicar Modo ──
+function aplicarModoSimulacao() {
+  $('btn-sim-toggle').style.display = 'flex';
+  carregarFuncionarios();
+  showState('idle');
+  setLCD('Aponte o Rosto', 'Para Registrar');
+  carregarBatidasRecentes();
+}
+
+function aplicarModoReal() {
+  $('btn-sim-toggle').style.display = 'none';
+  setDrawerOpen(false);
+  showState('scan');
+  setLCD('Aponte o Rosto', 'Aguardando...');
+  iniciarPollingHardware();
+  carregarBatidasRecentes();
+}
+
+// ── Polling do Estado do Hardware (Modo Real) ──
+function iniciarPollingHardware() {
+  if (pollingInterval) clearInterval(pollingInterval);
+  pollingInterval = setInterval(async () => {
+    try {
+      const res = await fetch('/api/kiosk/estado');
+      const estado = await res.json();
+      if (estado.ts !== ultimoTs) {
+        ultimoTs = estado.ts;
+        processarEstadoHardware(estado);
+      }
+    } catch(e) {}
+  }, 500);
+}
+
+function processarEstadoHardware(estado) {
+  const fase = estado.fase;
+  const card = $('totem-card');
+  
+  atualizarVideoFeed(fase);
+  
+  if (fase === 'aguardando') {
+    card.style.borderColor = 'var(--border-light)';
+    showState('scan');
+    $('scan-nome-instrucao').textContent = 'Posicione-se em frente à câmera para identificação';
+    setLCD('Aponte o Rosto', 'Aguardando...');
+  } else if (fase === 'escaneando') {
+    showState('scan');
+    const laser = document.querySelector('.scan-laser');
+    
+    if (estado.funcionario_nome === "Não Reconhecido") {
+      card.style.borderColor = 'var(--red)';
+      
+      const titleEl = $('scan-status-title');
+      if (titleEl) {
+        titleEl.textContent = 'ROSTO NÃO RECONHECIDO';
+        titleEl.style.color = 'var(--red)';
+      }
+      
+      $('scan-nome-instrucao').innerHTML = `<span style="color: var(--red); font-weight: bold;">Rosto não reconhecido ou não cadastrado</span>`;
+      $('progress-fill').style.width = '0%';
+      
+      const distMatch = (estado.lcd_linha2 || '').match(/\d+/);
+      const distVal = distMatch ? distMatch[0] : '--';
+      $('progress-votes').innerHTML = `<span style="color: var(--red); font-weight: 600;">Não identificado (Distância: ${distVal})</span>`;
+      
+      if (laser) {
+        laser.style.background = 'linear-gradient(90deg, transparent, var(--red), transparent)';
+        laser.style.boxShadow = '0 0 10px var(--red)';
+      }
+    } else {
+      card.style.borderColor = 'var(--green)';
+      
+      const titleEl = $('scan-status-title');
+      if (titleEl) {
+        titleEl.textContent = 'POSICIONE-SE EM FRENTE À CÂMERA';
+        titleEl.style.color = 'var(--green)';
+      }
+      
+      $('scan-nome-instrucao').textContent = `Identificando: ${estado.funcionario_nome || ''}`;
+      
+      const matches = (estado.lcd_linha1 || '').match(/Analisando\.\.\. (\d)\/(\d+)/);
+      const progress = matches ? parseInt(matches[1]) : 0;
+      const maxVotes = matches ? parseInt(matches[2]) : 3;
+      
+      if (maxVotes > 0) {
+        $('progress-fill').style.width = `${(progress/maxVotes)*100}%`;
+        $('progress-votes').textContent = `${progress} / ${maxVotes} confirmações`;
+      } else {
+        $('progress-fill').style.width = '0%';
+        $('progress-votes').textContent = 'Analisando...';
+      }
+      
+      if (laser) {
+        laser.style.background = 'linear-gradient(90deg, transparent, var(--green), transparent)';
+        laser.style.boxShadow = '0 0 10px var(--green)';
+      }
+    }
+    setLCD(estado.lcd_linha1 || 'LENDO ROSTO...', estado.lcd_linha2 || '');
+  } else if (fase === 'resultado') {
+    const bloqueado = estado.bloqueado;
+    card.style.borderColor = bloqueado ? 'var(--red)' : 'var(--green)';
+    
+    $('res-emoji').textContent = bloqueado ? '❌' : '✓';
+    $('res-emoji').style.color = bloqueado ? 'var(--red)' : 'var(--green)';
+    $('res-tipo-title').textContent = bloqueado ? 'REGISTRO BLOQUEADO' : 'PONTO REGISTRADO COM SUCESSO';
+    $('res-tipo-title').className = `result-status-title ${bloqueado ? 'error' : 'success'}`;
+    $('res-nome').textContent = estado.funcionario_nome || '';
+    
+    const badge = $('res-badge');
+    badge.textContent = bloqueado ? 'Bloqueado' : estado.tipo;
+    badge.className = `result-tag ${bloqueado ? 'bloqueado' : (estado.tipo || 'entrada').toLowerCase()}`;
+    $('res-hora').textContent = estado.hora || '--:--';
+    
+    showState('result');
+    setLCD(estado.lcd_linha1 || '', estado.lcd_linha2 || '');
+    
+    mostrarOverlay({ funcionario: estado.funcionario_nome, tipo: estado.tipo, hora: estado.hora, bloqueado });
+    carregarBatidasRecentes();
+  }
+}
+
+// ── [SIMULAÇÃO] Carregar Funcionários ──
+async function carregarFuncionarios() {
+  try {
+    const res = await fetch('/api/kiosk/funcionarios');
+    if (!res.ok) return;
+    const lista = await res.json();
+    const sel = $('sel-func');
+    sel.innerHTML = '<option value="">— Selecione seu nome —</option>';
+    lista.forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = f.id;
+      opt.textContent = f.nome + (f.cargo ? ` — ${f.cargo}` : '');
+      sel.appendChild(opt);
+    });
+  } catch(e) {}
+}
+
+// ── [SIMULAÇÃO] Selecionar Funcionário ──
+$('sel-func').addEventListener('change', async e => {
+  const id = parseInt(e.target.value);
+  const card = $('totem-card');
+  if (!id) {
+    funcId = null;
+    $('func-preview').classList.remove('show');
+    $('btn-face').disabled = true; $('btn-manual').disabled = true;
+    card.style.borderColor = 'var(--border-light)';
+    atualizarVideoFeed('idle');
+    showState('idle'); setLCD('POSICIONE O ROSTO', 'Simulador Ativo'); return;
+  }
+  
+  funcId = id;
+  try {
+    const res = await fetch(`/api/kiosk/status/${id}`);
+    const { status } = await res.json();
+    const lista = await (await fetch('/api/kiosk/funcionarios')).json();
+    const f = lista.find(x => x.id === id) || { nome: '?', cargo: '' };
+
+    $('fp-avatar').textContent = f.nome[0].toUpperCase();
+    $('fp-nome').textContent = f.nome;
+    $('fp-cargo').textContent = f.cargo || 'Colaborador';
+    
+    const badge = $('fp-badge');
+    badge.textContent = status;
+    badge.className = `func-badge badge-${status === 'Entrada' ? 'entrada' : status === 'Saída' ? 'saida' : 'bloqueado'}`;
+    $('func-preview').classList.add('show');
+    
+    // Botão facial ativado diretamente (sem passo RFID)
+    $('btn-face').disabled = status === 'Bloqueado';
+    $('btn-manual').disabled = status === 'Bloqueado';
+    
+    card.style.borderColor = 'var(--border-light)';
+    showState('scan');
+    $('scan-nome-instrucao').textContent = `Olá, ${f.nome.split(' ')[0]}! Aguardando reconhecimento facial.`;
+    setLCD('CONFIRMAR ROSTO', f.nome.split(' ')[0]);
+  } catch(e) {}
+});
+
+// ── [SIMULAÇÃO] Simular Facial (direto, sem passo RFID) ──
+$('btn-face').addEventListener('click', () => {
+  if (!funcId) return;
+  $('btn-face').disabled = true;
+  votos = 0;
+  $('progress-fill').style.width = '0%';
+  $('progress-votes').textContent = '0 / 5 confirmações';
+  
+  const card = $('totem-card');
+  card.style.borderColor = 'var(--green)';
+  setLCD('LENDO ROSTO...', '(Analisando)');
+  
+  scanInt = setInterval(() => {
+    votos++;
+    $('progress-fill').style.width = `${(votos/5)*100}%`;
+    $('progress-votes').textContent = `${votos} / 5 confirmações`;
+    if (votos >= 5) {
+      clearInterval(scanInt);
+      concluirFacial();
+    }
+  }, 450);
+});
+
+async function concluirFacial() {
+  try {
+    const res = await fetch('/api/kiosk/simular/facial', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({funcionario_id: funcId})
+    });
+    const d = await res.json();
+    const sucesso = !d.bloqueado;
+    
+    const card = $('totem-card');
+    card.style.borderColor = d.bloqueado ? 'var(--red)' : 'var(--green)';
+    
+    $('res-emoji').textContent = sucesso ? '✓' : '❌';
+    $('res-emoji').style.color = sucesso ? 'var(--green)' : 'var(--red)';
+    $('res-tipo-title').textContent = d.bloqueado ? 'REGISTRO BLOQUEADO' : 'PONTO REGISTRADO COM SUCESSO';
+    $('res-tipo-title').className = `result-status-title ${d.bloqueado ? 'error' : 'success'}`;
+    $('res-nome').textContent = d.funcionario;
+    
+    const badge = $('res-badge');
+    badge.textContent = d.bloqueado ? 'Bloqueado' : d.tipo;
+    badge.className = `result-tag ${d.bloqueado ? 'bloqueado' : d.tipo.toLowerCase()}`;
+    $('res-hora').textContent = d.hora;
+    
+    showState('result');
+    setLCD(d.lcd_linha1, d.lcd_linha2);
+    
+    mostrarOverlay(d);
+    carregarBatidasRecentes();
+    
+    setTimeout(async () => {
+      atualizarVideoFeed('idle');
+      $('btn-face').disabled = false;
+      card.style.borderColor = 'var(--border-light)';
+      showState('idle');
+      setLCD('Aponte o Rosto', 'Para Registrar');
+      await atualizarBadge();
+    }, 4000);
+  } catch(e) {}
+}
+
+// ── [SIMULAÇÃO] Manual ──
+$('btn-manual').addEventListener('click', async () => {
+  if (!funcId) return;
+  try {
+    const res = await fetch('/api/kiosk/registrar/manual', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({funcionario_id: funcId})
+    });
+    const d = await res.json();
+    if (res.ok) {
+      setLCD(`${d.tipo}: ${d.hora}`, d.funcionario.split(' ')[0]);
+      mostrarOverlay({ ...d, bloqueado: false });
+      carregarBatidasRecentes();
+      await atualizarBadge();
+      
+      const card = $('totem-card');
+      card.style.borderColor = 'var(--green)';
+      $('res-emoji').textContent = '✓';
+      $('res-emoji').style.color = 'var(--green)';
+      $('res-tipo-title').textContent = 'REGISTRO MANUAL CONFIRMADO';
+      $('res-tipo-title').className = 'result-status-title success';
+      $('res-nome').textContent = d.funcionario;
+      
+      const badge = $('res-badge');
+      badge.textContent = d.tipo;
+      badge.className = `result-tag ${d.tipo.toLowerCase()}`;
+      $('res-hora').textContent = d.hora;
+      
+      showState('result');
+      
+      setTimeout(() => {
+        card.style.borderColor = 'var(--border-light)';
+        atualizarVideoFeed('idle');
+        showState('idle');
+        setLCD('Aponte o Rosto', 'Aguardando...');
+      }, 3000);
+    } else {
+      alert(d.erro);
+    }
+  } catch(e) {}
+});
+
+// ── Overlay de Retorno ──
+function mostrarOverlay(d) {
+  const isBloqueado = d.bloqueado === true || d.tipo === 'Bloqueado' || d.bloqueado === 'true';
+  const ovEmoji = document.querySelector('#overlay #ov-emoji');
+  const ovTitle = document.querySelector('#overlay #ov-tipo-title');
+  const ovNome = document.querySelector('#overlay #ov-nome');
+  const ovBadge = document.querySelector('#overlay #ov-badge');
+  const ovHora = document.querySelector('#overlay #ov-hora');
+  const ovProg = document.querySelector('#overlay #ov-progress');
+  
+  if (ovEmoji) {
+    ovEmoji.textContent = isBloqueado ? '❌' : '✓';
+    ovEmoji.style.color = isBloqueado ? 'var(--red)' : 'var(--green)';
+  }
+  if (ovTitle) {
+    ovTitle.textContent = isBloqueado ? 'REGISTRO RECUSADO' : 'PONTO REGISTRADO';
+    ovTitle.className = `result-status-title ${isBloqueado ? 'error' : 'success'}`;
+  }
+  if (ovNome) ovNome.textContent = d.funcionario || 'Não identificado';
+  if (ovBadge) {
+    ovBadge.textContent = isBloqueado ? 'Bloqueado' : d.tipo;
+    ovBadge.className = `result-tag ${isBloqueado ? 'bloqueado' : (d.tipo || 'entrada').toLowerCase()}`;
+  }
+  if (ovHora) ovHora.textContent = d.hora || '--:--';
+  if (ovProg) {
+    ovProg.style.background = isBloqueado ? 'var(--red)' : 'var(--green)';
+    ovProg.style.animation = 'none';
+    ovProg.offsetHeight;
+    ovProg.style.animation = 'drain 3s linear forwards';
+  }
+  
+  const ov = $('overlay');
+  if (ov) {
+    ov.classList.add('show');
+    setTimeout(() => ov.classList.remove('show'), 3100);
+  }
+}
+
+async function atualizarBadge() {
+  if (!funcId) return;
+  try {
+    const res = await fetch(`/api/kiosk/status/${funcId}`);
+    const { status } = await res.json();
+    const badge = $('fp-badge');
+    if (badge) {
+      badge.textContent = status;
+      badge.className = `func-badge badge-${status === 'Entrada' ? 'entrada' : status === 'Saída' ? 'saida' : 'bloqueado'}`;
+    }
+    if (status === 'Bloqueado') {
+      $('btn-manual').disabled = true;
+      $('btn-face').disabled = true;
+    }
+  } catch(e) {}
+}
+
+// ── Inicialização ──
+async function init() {
+  showState('idle');
+  try {
+    const res = await fetch('/api/kiosk/modo');
+    const data = await res.json();
+    modoSimulacao = data.modo_simulacao;
+    
+    if (modoSimulacao) {
+      aplicarModoSimulacao();
+    } else {
+      aplicarModoReal();
+    }
+  } catch(e) {
+    aplicarModoSimulacao();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
